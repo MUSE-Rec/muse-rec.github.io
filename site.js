@@ -1,28 +1,3 @@
-const palette = ['#be1937','#1756ae','#008175'];
-// Values are rounded to the precision of the report. Gains use unrounded estimates.
-const datasets=[
-  {metric:'NDCG@10',labels:['SASRec + Emb.','UID head','SID head','Fixed fusion'],scores:[.0914,.0932,.0868,.1016],
-   caption:'News recommendation · mean over five seeds',
-   finding:'The UID head leads on MIND. Combining both scores improves NDCG@10 by 11.22% over SASRec with the same content embeddings.'},
-  {metric:'NDCG@10',labels:['SASRec + Emb.','UID head','SID head','Fixed fusion','Learned fusion'],scores:[.0313,.0341,.0162,.0303,.0358],
-   caption:'Amazon Beauty 2014 · complete 5-core release · mean over five seeds',
-   finding:'The SID head scores less than half as high as the UID head on its own. On unseen product transitions, adding SID scores to a learned ranker improves NDCG@10 by 13.33% with the candidate list held fixed.'},
-  {metric:'Pass@32',labels:['UID head','SID head','Union, SID score'],scores:[.0583,.1767,.1958],
-   caption:'RecIF-Video · separate MUSERec-1B decoding experiment · 38,781 requests',
-   finding:'Here the SID head leads. UID retrieval still finds relevant videos missed by the SID beam on 3.75% of requests. Ranking the union by SID score lifts Pass@32 from 0.1767 to 0.1958.'}
-];
-const tabs=[...document.querySelectorAll('.options button')];
-function show(index){
-  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
-  const {metric,labels,scores,caption,finding}=datasets[index];
-  const chart=labels.map((name,i)=>{
-    const color=name.startsWith('UID')?palette[0]:name.startsWith('SID')?palette[1]:name.startsWith('SAS')?'#82909f':palette[2];
-    return '<div class="row">'+name+'<i><span style="background:'+color+';width:'+100*scores[i]/Math.max(...scores)+'%"></span></i><b>'+scores[i].toFixed(4)+'</b></div>';
-  }).join('');
-  document.querySelector('#plot').innerHTML='<div class="metric">'+metric+' ↑</div>'+chart+'<p class="caption">'+caption+'</p><p>'+finding+'</p>';
-}
-tabs.forEach((button,i)=>button.onclick=()=>show(i));
-show(0);
 const copy=document.querySelector('#copy');
 copy.onclick=async()=>{
   const bib=document.querySelector('#bib');

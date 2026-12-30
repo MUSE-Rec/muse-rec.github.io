@@ -9,6 +9,9 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="walkthrough.css">
+<link rel="stylesheet" href="research.css">
+<script src="report-data.js" defer></script>
+<script src="research.js" defer></script>
 <script src="site.js" defer></script>
 <script src="walkthrough.js" defer></script>
 </head>
@@ -98,33 +101,85 @@
   </figure>
 </section>
 </div>
-<section class="wrap detail" id="method">
-  <div class="label">02 / Method</div>
-  <div><h2>One article, three ways to describe it.</h2>
-    <p class="lead">“League report” and “Team wins final” are both about football. They can share semantic codes while keeping different identities.</p>
-    <div class="tokens">
-      <div><span>Article</span><span>Unique ID</span><span>Semantic ID</span><span>Content</span></div>
-      <div><strong>League report</strong><span>B</span><code><b>12</b> <b>35</b> 19</code><em>League standings</em></div>
-      <div><strong>Team wins final</strong><span>C</span><code><b>12</b> <b>35</b> 08</code><em>Championship win</em></div>
+<section class="wrap research" id="method" aria-labelledby="architecture-title">
+  <div class="label">02 / Model architecture</div>
+  <div class="research-heading">
+    <h2 id="architecture-title">One history, two predictions.</h2>
+    <div class="choice" role="group" aria-label="Model mode" id="mode">
+      <button aria-pressed="true">Inference</button><button aria-pressed="false">Training</button>
     </div>
-    <p class="caption">Illustration adapted from Figure 1a. The last column summarizes the title in words. The model receives a dense vector and appends a fourth code to distinguish items that share all three semantic codes.</p>
-    <div class="steps">
-      <article><h3>1. Learn from clicks</h3><p>If a reader clicks the league report, its unique ID gets an item-specific update. The other article keeps its own ID.</p></article>
-      <article><h3>2. Share what matters</h3><p>Both stories use codes 12 and 35. The model can apply what it learns about those codes to either article. The content vector retains finer details.</p></article>
-      <article><h3>3. Score both lists</h3><p>A shared Transformer reads the history. One head predicts individual items and the other generates codes. Both score every item that either head finds.</p></article>
-    </div>
-    <a class="ref" href="MUSERec.pdf#page=4">Model architecture in Figure 2 ↗</a>
   </div>
+  <p class="context">Follow a football article through the four-layer model used on MIND and BeautyFull. Select a stage to see how it works. <a class="ref" href="MUSERec.pdf#page=4">Figure 2 ↗</a></p>
+  <div class="architecture">
+    <div id="network" role="group" aria-label="Model stages">
+      <button data-stage="0" class="stage views" aria-pressed="false">
+        <span class="stage-number">1</span>
+        <span class="story"><img src="assets/football.svg" alt=""><span>Last click <strong id="story-title">Team wins final</strong></span></span>
+        <svg class="links" viewBox="0 0 600 28" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M300 0V13H102Q94 13 94 21V28M300 13H498Q506 13 506 21V28M300 13V28"/>
+        </svg>
+        <span class="view-line">
+          <span class="code-view"><strong>Semantic ID</strong><small>RQ-VAE + tie-break</small><span class="codes"><b>12</b><b>35</b><b id="leaf">08</b><b>00</b></span></span>
+          <span class="id-view"><strong>Unique ID</strong><small>Item lookup</small><span class="uid-example">C</span></span>
+          <span class="dense-view"><strong>Dense content</strong><small>Title projection</small><span class="wave" aria-hidden="true"></span></span>
+        </span>
+      </button>
+      <svg class="links" viewBox="0 0 600 28" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M94 0V6Q94 14 102 14H498Q506 14 506 6V0M300 0V28"/>
+      </svg>
+      <button data-stage="1" class="stage backbone" aria-pressed="true">
+        <span class="stage-number">2</span>
+        <span class="stream" aria-label="Previous items, joint marker, four semantic codes, unique ID, embedding marker and vector, separator, then the final joint marker">
+          <span>…</span><span>J</span><span class="sid-block">SID × 4</span><span class="uid-block">UID</span><span class="emb-block">E</span><span class="emb-block">Emb</span><span>SEP</span><span class="prediction">J</span>
+        </span>
+        <span class="stack"><strong>Shared causal Transformer</strong><span>4 layers · 8 heads · 256 hidden units</span></span>
+        <span class="output-state">Shared state at the final <b>J</b></span>
+      </button>
+      <svg class="links" viewBox="0 0 600 28" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0V13H151Q143 13 143 21V28M300 13H449Q457 13 457 21V28"/></svg>
+      <button data-stage="2" class="stage heads" aria-pressed="false">
+        <span class="stage-number">3</span>
+        <span class="id-view"><strong>UID head</strong>
+          <svg viewBox="0 0 148 52" aria-hidden="true"><path stroke="currentColor" stroke-width="7" d="M10 8H134M10 20H112M10 32H78M10 44H36"/></svg>
+          <span id="direct">Score every item</span>
+        </span>
+        <span class="code-view"><strong>SID head</strong>
+          <svg viewBox="0 0 148 52" aria-hidden="true">
+            <g stroke="#91afd0" stroke-width="1.6" fill="none"><path d="M8 26 41 9 74 10 107 19 140 9M8 26 41 43 74 32 107 19 140 43M74 10 107 19M74 32 107 43M41 9 74 32"/><path stroke="currentColor" stroke-width="3" d="M8 26 41 9 74 32 107 19 140 9"/></g>
+            <g fill="currentColor"><circle cx="8" cy="26" r="4"/><circle cx="41" cy="9" r="4"/><circle cx="74" cy="32" r="4"/><circle cx="107" cy="19" r="4"/><circle cx="140" cy="9" r="4"/></g>
+            <g fill="#91afd0"><circle cx="41" cy="43" r="3"/><circle cx="74" cy="10" r="3"/><circle cx="107" cy="43" r="3"/><circle cx="140" cy="43" r="3"/></g>
+          </svg>
+          <span id="semantic">Search valid code paths</span>
+        </span>
+      </button>
+      <svg class="links" viewBox="0 0 600 28" preserveAspectRatio="none" aria-hidden="true"><path d="M143 0V6Q143 14 151 14H449Q457 14 457 6V0M300 14V28"/></svg>
+      <button data-stage="3" class="stage outcome" aria-pressed="false">
+        <span class="stage-number">4</span>
+        <strong id="out-title">Fuse the two lists</strong><span id="out-description">Merge → deduplicate → rescore → rank</span>
+      </button>
+    </div>
+    <aside class="annotation">
+      <div class="steps-control">
+        <span id="step-label">Stage 2 of 4</span>
+        <button id="prev" aria-label="Previous model stage">←</button>
+        <button id="next" aria-label="Next model stage">→</button>
+      </div>
+      <div id="explanation" aria-live="polite"></div>
+    </aside>
+  </div>
+  <noscript><a class="ref" href="MUSERec.pdf#page=4">See the model in Figure 2 ↗</a></noscript>
 </section>
 <div class="tint">
-<section class="wrap detail" id="results">
-  <div class="label">03 / Results</div>
-  <div><h2>Which signal leads?</h2>
-    <div class="options" aria-label="Select dataset"><button aria-pressed="true">MIND</button><button aria-pressed="false">BeautyFull</button><button aria-pressed="false">RecIF-Video</button></div>
-    <div id="plot" aria-live="polite"></div>
-    <noscript>See <a href="MUSERec.pdf#page=8">the full results in the paper</a>.</noscript>
-    <p class="note">On MIND, fused inference takes 5.46 ms per request with history KV caching and CUDA Graphs. <a class="ref" href="MUSERec.pdf#page=11">Latency measurements ↗</a></p>
+<section class="wrap research" id="results" aria-labelledby="results-title">
+  <div class="label">03 / Experiments</div>
+  <div class="research-heading"><h2 id="results-title">How does MUSERec perform?</h2><button id="csv">Download CSV ↓</button></div>
+  <div class="topics" role="group" aria-label="Experiment">
+    <button aria-pressed="true">Ranking</button><button aria-pressed="false">Input ablations</button>
+    <button aria-pressed="false">Joint training</button><button aria-pressed="false">Fusion</button>
+    <button aria-pressed="false">Efficiency</button><button aria-pressed="false">RecIF</button>
   </div>
+  <div id="filters"></div>
+  <div id="evidence" aria-live="polite"></div>
+  <noscript>See <a class="ref" href="MUSERec.pdf#page=8">the full results in the paper ↗</a>.</noscript>
 </section>
 </div>
 <section class="wrap detail" id="citation">
