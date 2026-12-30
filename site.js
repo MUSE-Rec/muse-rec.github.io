@@ -50,39 +50,3 @@ select('.switch',i=>{
   for(const [id,value] of Object.entries({before,after,why}))document.getElementById(id).textContent=value;
   document.querySelectorAll('.ranks b').forEach((b,j)=>b.textContent=[u,s,f][j]);
 });
-
-// Simulated scores on a fixed three-product union. Recompute the ranks from the values.
-const products=[
- ['Cotton pads','Often bought with the cleanser',.95,-5.9,'#2f627f'],
- ['Gentle face cream','A popular pairing and a close match',.84,-2.2,'#15796f'],
- ['Rose face mist','Shares the rose theme',.30,-.5,'#b23956']
-];
-const explanation=[
- 'Cotton pads win on purchase patterns. People who buy this cleanser often buy them too.',
- 'Rose face mist wins on semantic similarity. Its codes overlap with those of the rose cleanser.',
- 'Gentle face cream comes second on both lists. Its two strong scores give it the highest average.'
-];
-const normalizers=[2,3].map(k=>{
-  const mean=products.reduce((s,p)=>s+p[k],0)/products.length;
-  const sd=Math.sqrt(products.reduce((s,p)=>s+(p[k]-mean)**2,0)/products.length);
-  return p=>(p[k]-mean)/sd;
-});
-function productIcon(i,color){
- const d=['<ellipse cx="28" cy="31" rx="19" ry="12"/><ellipse cx="28" cy="26" rx="19" ry="12"/><ellipse cx="28" cy="21" rx="19" ry="12"/>',
- '<rect x="8" y="20" width="40" height="25" rx="7"/><rect x="7" y="13" width="42" height="9" rx="3"/><path d="M20 32h16M23 36h10"/>',
- '<rect x="16" y="17" width="24" height="33" rx="5"/><path d="M22 17V8h12v9M28 8V4h13M23 30h10m-10 4h10"/>'][i];
- return '<svg aria-hidden="true" viewBox="0 0 56 56" fill="#fff" stroke="'+color+'" stroke-width="2">'+d+'</svg>';
-}
-function sortProducts(rule){
- const ranked=products.map((p,i)=>{
-   const [a,b]=normalizers.map(fn=>fn(p));
-   return {p,i,scores:[a,b,(a+b)/2]};
- }).sort((a,b)=>b.scores[rule]-a.scores[rule]);
- const heading=['UID','SID','Fusion'].map((name,k)=>'<span class="'+(k===rule?'active':'')+'">'+name+'</span>').join('');
- document.querySelector('#products').innerHTML='<div class="product keys"><span>Ranked products</span>'+heading+'</div>'+ranked.map(({p,i,scores},j)=>
- '<div class="product"><div><b>'+(j+1)+'</b>'+productIcon(i,p[4])+'<span>'+p[0]+'<small>'+p[1]+'</small></span></div>'+
- scores.map((n,k)=>'<span class="'+(k===rule?'active':'')+'">'+(n>0?'+':'')+n.toFixed(2)+'</span>').join('')+'</div>').join('');
- document.querySelector('#reason').textContent=explanation[rule];
-}
-select('.rules',sortProducts);
-sortProducts(2);

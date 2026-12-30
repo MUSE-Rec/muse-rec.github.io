@@ -8,12 +8,14 @@
 <link rel="canonical" href="https://muse-rec.github.io/">
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="walkthrough.css">
 <script src="site.js" defer></script>
+<script src="walkthrough.js" defer></script>
 </head>
 <body>
 <header class="wrap">
   <div class="partners"><a href="https://www.huawei.com/en/"><img src="assets/huawei.png" alt="Huawei"></a><a href="https://www.polyu.edu.hk/"><img src="assets/polyu.png" alt="The Hong Kong Polytechnic University"></a></div>
-  <nav aria-label="Sections"><a href="#demo">Try it</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a></nav>
+  <nav aria-label="Sections"><a href="#demo">Demo</a><a href="#examples">Cases</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a></nav>
 </header>
 <main>
 <section class="wrap hero" aria-label="Research overview">
@@ -29,6 +31,59 @@
     <a href="https://github.com/muse-rec/muserec-algorithm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>View code</a>
   </div>
   </div>
+  <section id="demo" aria-labelledby="demoTitle">
+    <div class="demo-top">
+      <h2 id="demoTitle">From clicks to recommendations</h2>
+      <span>Illustrative data</span>
+    </div>
+    <div class="scenarios" role="group" aria-label="Choose an example">
+      <button aria-pressed="true">Skincare</button>
+      <button aria-pressed="false">Football</button>
+      <button aria-pressed="false">Home</button>
+    </div>
+    <noscript>Enable JavaScript for the interactive walkthrough. The paper describes the two retrieval heads in Figure 2.</noscript>
+    <div id="walkthrough">
+      <div class="history-head"><strong>1 &nbsp; Click history</strong><span>Oldest → newest</span></div>
+      <ol id="timeline"></ol>
+      <div class="fork" aria-label="The shared model reads the sequence and sends the same state to both retrieval heads."><span>Shared Transformer</span></div>
+      <div id="flow">
+        <div id="proposals">
+          <h3>2 &nbsp; Candidates</h3>
+          <div class="head-list uid"><h4>UID <span>· unique ID</span></h4><ol></ol></div>
+          <div class="head-list sid"><h4>SID <span>· semantic ID</span></h4><ol></ol></div>
+        </div>
+        <svg id="paths" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="ranking">
+          <h3>3 &nbsp; Fusion</h3>
+          <p id="count"></p>
+          <ol></ol>
+        </div>
+      </div>
+      <div id="inspector" aria-live="polite" aria-atomic="true"></div>
+      <div class="explain"><span>Select any item to trace its score.</span><button id="mathToggle" aria-expanded="false" aria-controls="math">See the math</button></div>
+      <section id="math" hidden aria-label="Fusion score calculation">
+        <h3>How does the order change?</h3>
+        <p>Each head proposes three items. After removing duplicates, both heads score <strong>every</strong> item in the pool, including those they missed.</p>
+        <div class="balance"><label for="mix">UID <b id="uWeight">50%</b></label><input type="range" min="0" max="100" step="5" value="50" id="mix" aria-label="SID weight in the fused score"><label for="mix">SID <b id="sWeight">50%</b></label></div>
+        <div class="reset-line"><span>Explore other weights above.</span><button id="reset">Restore 50 / 50</button></div>
+        <table>
+          <caption>Scores over the merged pool, in final rank order</caption>
+          <thead><tr><th scope="col">Item</th><th scope="col">UID z</th><th scope="col">SID z</th><th scope="col">Fusion</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div id="calculation"></div>
+        <p>The paper’s fixed rule weights each standardized score equally. The demo uses three proposals per head for readability. The MIND and BeautyFull experiments use up to 20. <a class="ref" href="MUSERec.pdf#page=6">Scoring rule ↗</a></p>
+      </section>
+    </div>
+  </section>
+</section>
+<div class="tint">
+<section class="wrap actual" id="examples">
+  <div><div class="label">01 / MIND case studies</div>
+    <h2>What did the reader actually click?</h2>
+    <p class="lead">A reader can miss a relevant article if it falls just below the cutoff. See how combining two scores changes whether that article reaches the first page.</p>
+    <p class="caption">These three recorded cases come from the independent SASRec and TIGER comparison in Figure 1c. Each rank refers to the article the reader clicked next.</p>
+  </div>
   <figure class="cases">
     <div class="caseHead"><strong>Where did the next click rank?</strong><a href="MUSERec.pdf#page=2">MIND · Fig. 1c ↗</a></div>
     <div class="switch" role="group" aria-label="MIND case study">
@@ -41,19 +96,6 @@
       <p id="why">Neither model put the article first. Together, they did.</p>
     </figcaption>
   </figure>
-</section>
-<div class="tint">
-<section class="wrap detail" id="demo">
- <div class="label">01 / Try it</div>
- <div>
- <h2>Second on both lists. First together.</h2>
- <p class="lead">You’ve just bought a rose cleanser and a fragrance-free moisturizer. Which product would you pick next?</p>
- <p class="how">Unique IDs (UIDs) capture purchase patterns. Semantic IDs (SIDs) connect related products. Switch between the two and their average to see how the ranking changes. Scores here are illustrative.</p>
- <div class="rules" role="group" aria-label="Ranking rule"><button aria-pressed="false">Unique ID</button><button aria-pressed="false">Semantic ID</button><button aria-pressed="true">Fusion</button></div>
- <div id="products" aria-live="polite"></div>
- <p id="reason"></p>
- <details><summary>How are these scores combined?</summary><p>Each branch centers its scores and divides by their population standard deviation. Fixed fusion averages the two standardized scores for each product. The example uses three candidates. MUSERec scores the union of up to 20 proposals per branch in the report.</p></details>
- </div>
 </section>
 </div>
 <section class="wrap detail" id="method">

@@ -1,0 +1,129 @@
+/* The diagram is one reading surface. The same item keeps its icon from retrieval to ranking. */
+.hero{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:5%;padding-block:50px}
+.hero{align-items:start}
+.intro{padding-top:32px}
+#flow{scroll-margin-top:12px}
+.actual{display:grid;grid-template-columns:.86fr 1.14fr;align-items:center;gap:5%;padding-block:76px}
+.actual h2{margin-top:18px}
+.actual .cases{margin:0;max-width:none}
+#demo{font-variant-numeric:tabular-nums;min-width:0;scroll-margin-top:16px}
+.demo-top,.history-head,.explain,.balance,.reset-line,#inspector>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#demoTitle{font:600 clamp(18px,1.5vw,23px)/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em;text-wrap:initial}
+.demo-top>span,.history-head span,.explain,.reset-line{color:var(--muted);font-size:13px}
+.demo-top>span{white-space:nowrap}
+.scenarios{display:flex;margin:12px 0 15px;border-bottom:1px solid var(--line)}
+.scenarios button{flex:1;font-size:15px;color:var(--muted);padding:9px 3px;border-bottom:2px solid transparent}
+.scenarios button[aria-pressed=true]{color:var(--red);border-color:var(--red);font-weight:600}
+.scenarios button:hover{background:#fdf6f6;color:var(--red)}
+#demo h3,.history-head strong{font-size:15px;letter-spacing:-.01em;font-weight:600;line-height:1.4;margin:0}
+#demo ol{list-style:none;padding:0;margin:0}
+#demo #timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;margin:12px 0 14px}
+#timeline li{position:relative;display:flex;align-items:center;gap:9px;line-height:1.25;font-size:14px;font-weight:500}
+#timeline small{display:block;font-size:11px;font-weight:400;margin-bottom:3px;color:var(--muted)}
+#timeline li+li:before{position:absolute;right:103%;content:'→';color:#70818d;font-size:18px;width:11%;text-align:center}
+#timeline svg{width:clamp(40px,3.8vw,56px);flex-shrink:0;border-radius:9px}
+.fork{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;text-align:center;margin:7px 0 13px}
+.fork:before,.fork:after{content:'';height:1px;background:var(--line);flex:1}
+.fork span:before,.fork span:after{content:'↓';padding:0 6px;font-size:15px}
+#flow{display:grid;grid-template-columns:38% 17% 45%}
+#paths{width:100%;height:100%;min-height:0;align-self:stretch;overflow:visible;pointer-events:none}
+.uid{color:var(--red)}
+.sid{color:var(--blue)}
+#paths g{opacity:.32;fill:currentColor}
+#paths path{stroke:currentColor;stroke-width:1.45;stroke-linecap:round;fill:none}
+#paths .traced{opacity:1}
+#paths .traced path{stroke-width:2.4}
+.head-list h4,#count{font-size:13px;font-weight:600;line-height:1.4;margin:7px 0 3px}
+.head-list h4 span,#count{font-weight:400}
+#count{color:var(--muted);margin-bottom:7px}
+#demo .head-list ol,#demo #ranking ol{display:grid;gap:2px}
+#flow button{width:100%;text-align:left;display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.13;color:var(--ink);padding:4px 7px;border-radius:5px}
+#flow .position{color:var(--muted);width:10px;font-size:12px}
+#flow button svg{width:28px;flex-shrink:0;border-radius:5px}
+#flow button:hover{background:#f2f4f5}
+#flow button:focus-visible,#demo table button:focus-visible{outline-offset:0}
+#flow button[aria-pressed=true]{font-weight:600}
+#flow .uid button[aria-pressed=true]{background:#fbecef;color:#921d32}
+#flow .sid button[aria-pressed=true]{background:#eaf2ff;color:#174f99}
+#flow #ranking button{min-height:47px}
+#flow #ranking button svg{width:33px}
+#flow .value{margin-left:auto;font-size:13px}
+#flow #ranking button[aria-pressed=true]{background:#dff3ed;color:#005c54}
+#ranking li:first-child button{font-weight:600}
+#ranking li:first-child .position{color:var(--teal);font-weight:700}
+#inspector{background:#f4f6f6;padding:13px 16px;margin:13px 0 3px;border-left:3px solid var(--teal);font-size:14px}
+#inspector>div:first-child span{font-size:13px}
+#inspector b{color:#006356}
+.equation{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;margin-top:4px;font-size:14px;font-weight:500}
+#inspector p{font-size:13px;color:var(--muted);margin-top:5px}
+.explain button,.reset-line button{padding:8px 0;color:var(--red);font-weight:600}
+.explain button:after{content:' +'}
+.explain button[aria-expanded=true]:after{content:' −'}
+#math{padding:14px 0 0;border-top:1px solid var(--line);font-size:14px}
+#math p{margin:6px 0 10px;color:var(--muted)}
+#math .ref{font-size:inherit}
+.balance{padding:9px 0 1px;gap:15px}
+.balance label{font-weight:500;white-space:nowrap}
+.balance label:first-child{color:var(--red)}
+.balance label:last-child{color:var(--blue)}
+#mix{flex:1;min-width:0;accent-color:var(--ink);cursor:ew-resize}
+#math table{width:100%;border-collapse:collapse;text-align:right;margin-top:12px}
+#math caption{font-size:13px;color:var(--muted);text-align:left;margin-bottom:5px}
+#math td,#math th{border-bottom:1px solid var(--line);padding:6px 4px}
+#math th:first-child{text-align:left}
+#math tbody th{font-weight:400}
+#math tr:has([aria-pressed=true]){background:#e2f4ee}
+#math th button{width:100%;text-align:left}
+#calculation{margin-block:16px}
+#calculation small{color:var(--muted)}
+@media(max-width:1120px){
+ .hero,.actual{width:92%;gap:4%;grid-template-columns:minmax(0,.81fr) minmax(0,1.19fr)}
+ h1{font-size:8vw}
+ #flow{grid-template-columns:40% 13% 47%}
+ #timeline li{font-size:13px;gap:6px}
+ #timeline svg{width:36px}
+ #flow button{font-size:13px;gap:6px}
+ #flow #ranking button svg{width:28px}
+ #inspector>div:first-child span{font-size:12px}
+ .hero .actions a{padding-inline:13px}
+}
+@media(max-width:900px){
+ .intro{padding-top:0}
+ .hero,.actual{display:block;width:min(90%,660px);padding-block:44px}
+ .hero h1{font-size:clamp(62px,15vw,104px)}
+ .hero h2{font-size:clamp(22px,4vw,29px)}
+ #demo,.actual .cases{margin-top:44px}
+ #timeline svg{width:46px}
+ #flow button{font-size:14px}
+ .caseHead{flex-direction:row;align-items:center}
+}
+@media(max-width:560px){
+ .demo-top{align-items:flex-start;flex-direction:column;gap:2px}
+ #demoTitle{font-size:21px}
+ #timeline li{align-items:flex-start;flex-direction:column;font-size:13px}
+ #timeline svg{width:49px}
+ #timeline li+li:before{right:113%;top:11px}
+ #flow{grid-template-columns:41% 12% 47%}
+ #flow button{font-size:12px;gap:4px;padding:5px 3px;min-height:41px}
+ #flow button svg,#flow #ranking button svg{width:24px}
+ #flow .value{font-size:11px}
+ #flow #ranking button{min-height:54px}
+ #flow h3,.history-head strong{font-size:14px}
+ .head-list h4,#count{font-size:12px}
+ #inspector{padding:10px}
+ #inspector>div:first-child{flex-direction:column;gap:2px;align-items:start}
+ .equation{font-size:12px;gap:4px}
+ .explain,.reset-line{font-size:12px}
+ #math{font-size:13px}
+ .balance{gap:6px}
+ .scenarios button,nav{font-size:13px}
+}
+@media(max-width:380px){
+ #flow{grid-template-columns:42% 10% 48%}
+ #flow button svg,#flow #ranking button svg{width:20px}
+ #flow .value{font-size:10px}
+ #flow button{font-size:11px}
+ .equation{gap:3px;font-size:11px}
+ .explain,.reset-line{font-size:11px}
+ #math th,#math td{padding:5px 2px}
+}
