@@ -87,7 +87,7 @@
     return {lists, pool, stats};
   }
 
-  let data, selected, order;
+  let data, selected, order, scene;
   const mix = find('#mix');
   const score = n => (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(2);
   const itemButton = (p, i) => `<li><button data-item="${p.id}" aria-pressed="false">
@@ -147,6 +147,7 @@
       <p>Subtract the pool mean from each raw score and divide by the population standard deviation.</p>
       ${math.join('')}<small>Scores are rounded for display. Ranking uses full precision.</small>`;
     connect();
+    model.update({scene, history: scenarios[scene].history, lists: data.lists, order, selected, weight:w});
   }
 
   function rank(preserveSelection) {
@@ -165,6 +166,7 @@
   }
 
   function load(index) {
+    scene = index;
     const scenario = scenarios[index];
     data = retrieve(scenario);
     list('.scenarios button').forEach((b,i) => b.setAttribute('aria-pressed', String(i===index)));
@@ -193,6 +195,13 @@
   };
   mix.oninput = () => rank(true);
   find('#reset').onclick = () => { mix.value = 50; rank(false); };
+  // Both views read one session. All item, weight and history edits go through the same ranking code.
+  const model = createArchitecture({
+    icon, score, load,
+    labels: list('.scenarios button').map(b => b.textContent),
+    select: id => trace(data.pool.find(p => p.id === id)),
+    reweight: value => { mix.value = value; rank(true); }
+  });
   load(0);
   new ResizeObserver(connect).observe(find('#flow'));
   document.fonts.ready.then(connect);

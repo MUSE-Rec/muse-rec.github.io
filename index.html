@@ -9,11 +9,13 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="walkthrough.css">
-<link rel="stylesheet" href="research.css">
+<link rel="stylesheet" href="research.css?v=trace1">
+<link rel="stylesheet" href="architecture.css?v=trace1">
 <script src="report-data.js" defer></script>
-<script src="research.js" defer></script>
+<script src="research.js?v=trace1" defer></script>
 <script src="site.js" defer></script>
-<script src="walkthrough.js" defer></script>
+<script src="architecture.js?v=trace1" defer></script>
+<script src="walkthrough.js?v=trace1" defer></script>
 </head>
 <body>
 <header class="wrap">
@@ -64,6 +66,7 @@
       </div>
       <div id="inspector" aria-live="polite" aria-atomic="true"></div>
       <div class="explain"><span>Select any item to trace its score.</span><button id="mathToggle" aria-expanded="false" aria-controls="math">See the math</button></div>
+      <a id="play-demo" href="#player">▶ &nbsp; Play this sequence through the model ↓</a>
       <section id="math" hidden aria-label="Fusion score calculation">
         <h3>How does the order change?</h3>
         <p>Each head proposes three items. After removing duplicates, both heads score <strong>every</strong> item in the pool, including those they missed.</p>
@@ -109,62 +112,48 @@
       <button aria-pressed="true">Inference</button><button aria-pressed="false">Training</button>
     </div>
   </div>
-  <p class="context">Follow a football article through the four-layer model used on MIND and BeautyFull. Select a stage to see how it works. <a class="ref" href="MUSERec.pdf#page=4">Figure 2 ↗</a></p>
-  <div class="architecture">
-    <div id="network" role="group" aria-label="Model stages">
-      <button data-stage="0" class="stage views" aria-pressed="false">
-        <span class="stage-number">1</span>
-        <span class="story"><img src="assets/football.svg" alt=""><span>Last click <strong id="story-title">Team wins final</strong></span></span>
-        <svg class="links" viewBox="0 0 600 28" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M300 0V13H102Q94 13 94 21V28M300 13H498Q506 13 506 21V28M300 13V28"/>
-        </svg>
-        <span class="view-line">
-          <span class="code-view"><strong>Semantic ID</strong><small>RQ-VAE + tie-break</small><span class="codes"><b>12</b><b>35</b><b id="leaf">08</b><b>00</b></span></span>
-          <span class="id-view"><strong>Unique ID</strong><small>Item lookup</small><span class="uid-example">C</span></span>
-          <span class="dense-view"><strong>Dense content</strong><small>Title projection</small><span class="wave" aria-hidden="true"></span></span>
-        </span>
-      </button>
-      <svg class="links" viewBox="0 0 600 28" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M94 0V6Q94 14 102 14H498Q506 14 506 6V0M300 0V28"/>
-      </svg>
-      <button data-stage="1" class="stage backbone" aria-pressed="true">
-        <span class="stage-number">2</span>
-        <span class="stream" aria-label="Previous items, joint marker, four semantic codes, unique ID, embedding marker and vector, separator, then the final joint marker">
-          <span>…</span><span>J</span><span class="sid-block">SID × 4</span><span class="uid-block">UID</span><span class="emb-block">E</span><span class="emb-block">Emb</span><span>SEP</span><span class="prediction">J</span>
-        </span>
-        <span class="stack"><strong>Shared causal Transformer</strong><span>4 layers · 8 heads · 256 hidden units</span></span>
-        <span class="output-state">Shared state at the final <b>J</b></span>
-      </button>
-      <svg class="links" viewBox="0 0 600 28" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0V13H151Q143 13 143 21V28M300 13H449Q457 13 457 21V28"/></svg>
-      <button data-stage="2" class="stage heads" aria-pressed="false">
-        <span class="stage-number">3</span>
-        <span class="id-view"><strong>UID head</strong>
-          <svg viewBox="0 0 148 52" aria-hidden="true"><path stroke="currentColor" stroke-width="7" d="M10 8H134M10 20H112M10 32H78M10 44H36"/></svg>
-          <span id="direct">Score every item</span>
-        </span>
-        <span class="code-view"><strong>SID head</strong>
-          <svg viewBox="0 0 148 52" aria-hidden="true">
-            <g stroke="#91afd0" stroke-width="1.6" fill="none"><path d="M8 26 41 9 74 10 107 19 140 9M8 26 41 43 74 32 107 19 140 43M74 10 107 19M74 32 107 43M41 9 74 32"/><path stroke="currentColor" stroke-width="3" d="M8 26 41 9 74 32 107 19 140 9"/></g>
-            <g fill="currentColor"><circle cx="8" cy="26" r="4"/><circle cx="41" cy="9" r="4"/><circle cx="74" cy="32" r="4"/><circle cx="107" cy="19" r="4"/><circle cx="140" cy="9" r="4"/></g>
-            <g fill="#91afd0"><circle cx="41" cy="43" r="3"/><circle cx="74" cy="10" r="3"/><circle cx="107" cy="43" r="3"/><circle cx="140" cy="43" r="3"/></g>
-          </svg>
-          <span id="semantic">Search valid code paths</span>
-        </span>
-      </button>
-      <svg class="links" viewBox="0 0 600 28" preserveAspectRatio="none" aria-hidden="true"><path d="M143 0V6Q143 14 151 14H449Q457 14 457 6V0M300 14V28"/></svg>
-      <button data-stage="3" class="stage outcome" aria-pressed="false">
-        <span class="stage-number">4</span>
-        <strong id="out-title">Fuse the two lists</strong><span id="out-description">Merge → deduplicate → rescore → rank</span>
-      </button>
-    </div>
-    <aside class="annotation">
-      <div class="steps-control">
-        <span id="step-label">Stage 2 of 4</span>
-        <button id="prev" aria-label="Previous model stage">←</button>
-        <button id="next" aria-label="Next model stage">→</button>
+  <p class="context">Follow the same three clicks through MUSERec. Change the example here or <a class="ref" href="#demo">above ↑</a>. Items, codes and scores are illustrative. <a class="ref" href="MUSERec.pdf#page=4">Figure 2 ↗</a></p>
+  <div id="player">
+    <div id="transport">
+      <div class="choice" id="sessions" role="group" aria-label="Click history"></div>
+      <div class="play-controls">
+        <button id="play">▶ Play inference</button>
+        <button id="prev" aria-label="Previous step">←</button>
+        <button id="next" aria-label="Next step">→</button>
+        <button id="speed" aria-label="Change playback speed">1×</button>
       </div>
-      <div id="explanation" aria-live="polite"></div>
-    </aside>
+    </div>
+    <div id="track" role="group" aria-label="Jump to step"></div>
+    <div class="architecture">
+      <div id="network" aria-label="Model stages" role="group">
+        <div id="events"></div>
+        <div class="wire"></div>
+        <button class="backbone" data-jump="3">
+          <span class="sequence"></span>
+          <span class="layers"><b>Shared causal Transformer</b><span>4 layers · 8 heads · 256 hidden units</span></span>
+          <span class="attention-rule">QKᵀ / √d <strong>+ <span id="bias-grid" aria-hidden="true"></span> B⁽ʰ⁾</strong> + mask → softmax</span>
+          <span class="output-state">Predict from the final <b>J</b></span>
+        </button>
+        <div class="wire forked"></div>
+        <div id="decoders"></div>
+        <div class="wire joined"></div>
+        <div id="decision"></div>
+        <div class="weights"><label for="model-mix" id="model-u"></label><input type="range" min="0" max="100" step="5" id="model-mix" aria-label="SID weight in the model diagram"><label for="model-mix" id="model-s"></label></div>
+      </div>
+      <div class="notes">
+        <div id="explanation" aria-live="polite" aria-atomic="true"></div>
+        <aside id="attention" aria-labelledby="matrix-title">
+          <h3 id="matrix-title">Representation attention matrix</h3>
+          <div class="matrix-mode" role="group" aria-label="Matrix view">
+            <button aria-pressed="true">Observed attention</button><button aria-pressed="false">Learned bias</button>
+          </div>
+          <div id="matrix-source"><div class="choice matrix-picker" role="group" aria-label="Attention dataset"><button aria-pressed="true">MIND</button><button aria-pressed="false">BeautyFull</button></div><a class="ref" href="MUSERec.pdf#page=9">Figure 3 ↗</a></div>
+          <div id="matrix"></div>
+          <p id="pair" aria-live="polite"></p>
+          <p id="matrix-caption"></p>
+        </aside>
+      </div>
+    </div>
   </div>
   <noscript><a class="ref" href="MUSERec.pdf#page=4">See the model in Figure 2 ↗</a></noscript>
 </section>

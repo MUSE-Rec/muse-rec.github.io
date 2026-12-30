@@ -18,7 +18,11 @@ Click a candidate in either list or the final ranking to follow its paths. Open 
 
 ## Model and results
 
-The architecture diagram switches between inference and training. The two headlines illustrate how codes and identities change. Attention values are the per-key measurements from Figure 3. The diagram describes the scratch model used on MIND and BeautyFull.
+Select **Play this sequence through the model** under the demo to follow the current history, candidate and weights. The player and demo share one ranking calculation in `walkthrough.js`. The eight inference steps show the three clicks, causal encoding, candidate retrieval, deduplication, cross-scoring and final ranking. Training mode uses the overlapping proposal as a hypothetical target. The player illustrates the scratch model on MIND and BeautyFull with synthetic codes, vector glyphs and preassigned scores. It runs locally without model weights.
+
+The **Representation attention matrix** has two views. Observed attention shows Figure 3 as percentages, averaged per visible key and normalized by row. These dataset measurements stay independent of the selected synthetic session. Learned bias shows the symbolic 4 × 4 type lookup before softmax. Selecting a cell highlights a query type in the third click and a visible key type in the second. The arrow illustrates one valid direction of attention.
+
+When adding a new session, add the corresponding three history codes and catalog codes in the same order in `architecture.js`. Check that the lists share exactly one item for this example layout. Verify the code tie-breaks, both weight endpoints, pause and resume, and the training target on mobile and desktop.
 
 Use Python 3 with the manuscript checkout to regenerate the data for the interactive views.
 
