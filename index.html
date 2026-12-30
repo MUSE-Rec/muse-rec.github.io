@@ -13,7 +13,7 @@
 <body>
 <header class="wrap">
   <div class="partners"><a href="https://www.huawei.com/en/"><img src="assets/huawei.png" alt="Huawei"></a><a href="https://www.polyu.edu.hk/"><img src="assets/polyu.png" alt="The Hong Kong Polytechnic University"></a></div>
-  <nav aria-label="Sections"><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a></nav>
+  <nav aria-label="Sections"><a href="#demo">Try it</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a></nav>
 </header>
 <main>
 <section class="wrap hero" aria-label="Research overview">
@@ -21,6 +21,7 @@
   <div class="eyebrow">Generative recommendation</div>
   <h1>MUSE<span>Rec</span></h1>
   <h2>Beyond Single Identifiers: Learning with Complementary Representations for Generative Recommendation</h2>
+  <p class="tagline">MUSERec learns which items people choose together and which items share meaning. It combines both signals to predict the next click.</p>
   <div class="authors"><a href="https://openreview.net/profile?id=~Qijiong_Liu1">Qijiong Liu<sup>1</sup></a> <a href="https://openreview.net/profile?id=~Zhongzhou_Liu1">Zhongzhou Liu<sup>2</sup></a> <a href="https://openreview.net/profile?id=~Guoyuan_An1">Guoyuan An<sup>2</sup></a> <a href="https://openreview.net/profile?id=~Peiyan_Zhang3">Peiyan Zhang<sup>2</sup></a> <a href="https://openreview.net/profile?id=~Wei_Guo5">Wei Guo<sup>2</sup></a> <a href="https://openreview.net/profile?id=~Yong_Liu14">Yong Liu<sup>2</sup></a> <a href="https://openreview.net/profile?id=~Xiao-Ming_Wu1">Xiao-Ming Wu<sup>1</sup></a></div>
   <p class="aff"><span><sup>1</sup>The Hong Kong Polytechnic University</span> <span><sup>2</sup>Huawei</span></p>
   <div class="actions">
@@ -28,29 +29,54 @@
     <a href="https://github.com/muse-rec/muserec-algorithm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>View code</a>
   </div>
   </div>
-  <figure>
-    <canvas width="1080" height="980" aria-label="Three intertwined strands representing unique identity, semantic codes and dense content"></canvas>
-    <figcaption aria-label="Highlight a representation">
-    <button aria-pressed="false">Unique ID</button><button aria-pressed="false">Semantic ID</button><button aria-pressed="false">Content</button>
+  <figure class="cases">
+    <div class="caseHead"><strong>Where did the next click rank?</strong><a href="MUSERec.pdf#page=2">MIND · Fig. 1c ↗</a></div>
+    <div class="switch" role="group" aria-label="MIND case study">
+      <button aria-pressed="true">Football</button><button aria-pressed="false">Health</button><button aria-pressed="false">Housing</button>
+    </div>
+    <img id="scene" src="assets/football.svg" alt="" width="640" height="210">
+    <figcaption aria-live="polite">
+      <div class="journey"><span><small>Reading history</small><b id="before">Football</b></span><span aria-hidden="true">→</span><span><small>Next click</small><b id="after">Football article</b></span></div>
+      <div class="ranks"><span>Unique ID<b>2nd</b></span><span>Semantic ID<b>5th</b></span><span>Fusion<b>1st</b></span></div>
+      <p id="why">Neither model put the article first. Together, they did.</p>
     </figcaption>
   </figure>
 </section>
 <div class="tint">
+<section class="wrap detail" id="demo">
+ <div class="label">01 / Try it</div>
+ <div>
+ <h2>Second on both lists. First together.</h2>
+ <p class="lead">You’ve just bought a rose cleanser and a fragrance-free moisturizer. Which product would you pick next?</p>
+ <p class="how">Unique IDs (UIDs) capture purchase patterns. Semantic IDs (SIDs) connect related products. Switch between the two and their average to see how the ranking changes. Scores here are illustrative.</p>
+ <div class="rules" role="group" aria-label="Ranking rule"><button aria-pressed="false">Unique ID</button><button aria-pressed="false">Semantic ID</button><button aria-pressed="true">Fusion</button></div>
+ <div id="products" aria-live="polite"></div>
+ <p id="reason"></p>
+ <details><summary>How are these scores combined?</summary><p>Each branch centers its scores and divides by their population standard deviation. Fixed fusion averages the two standardized scores for each product. The example uses three candidates. MUSERec scores the union of up to 20 proposals per branch in the report.</p></details>
+ </div>
+</section>
+</div>
 <section class="wrap detail" id="method">
-  <div class="label">01 / Method</div>
-  <div><h2>What does each item tell us?</h2>
-    <p class="lead">Two articles about the same match can share a topic but attract different readers. A recurring column can keep its audience even as its subject changes. MUSERec learns from both patterns.</p>
+  <div class="label">02 / Method</div>
+  <div><h2>One article, three ways to describe it.</h2>
+    <p class="lead">“League report” and “Team wins final” are both about football. They can share semantic codes while keeping different identities.</p>
+    <div class="tokens">
+      <div><span>Article</span><span>Unique ID</span><span>Semantic ID</span><span>Content</span></div>
+      <div><strong>League report</strong><span>B</span><code><b>12</b> <b>35</b> 19</code><em>League standings</em></div>
+      <div><strong>Team wins final</strong><span>C</span><code><b>12</b> <b>35</b> 08</code><em>Championship win</em></div>
+    </div>
+    <p class="caption">Illustration adapted from Figure 1a. The last column summarizes the title in words. The model receives a dense vector and appends a fourth code to distinguish items that share all three semantic codes.</p>
     <div class="steps">
-      <article><h3>Encode the history</h3><p>Each item contributes a unique ID, a sequence of semantic codes and a dense content vector. A shared Transformer learns how much attention to give each representation.</p></article>
-      <article><h3>Retrieve twice</h3><p>At the same prediction marker, one head scores individual items. The other searches a tree of valid semantic codes. Each can retrieve items the other misses.</p></article>
-      <article><h3>Rank together</h3><p>Both heads score every item in the combined list. Even a weaker head can change the order of a strong shortlist.</p></article>
+      <article><h3>1. Learn from clicks</h3><p>If a reader clicks the league report, its unique ID gets an item-specific update. The other article keeps its own ID.</p></article>
+      <article><h3>2. Share what matters</h3><p>Both stories use codes 12 and 35. The model can apply what it learns about those codes to either article. The content vector retains finer details.</p></article>
+      <article><h3>3. Score both lists</h3><p>A shared Transformer reads the history. One head predicts individual items and the other generates codes. Both score every item that either head finds.</p></article>
     </div>
     <a class="ref" href="MUSERec.pdf#page=4">Model architecture in Figure 2 ↗</a>
   </div>
 </section>
-</div>
+<div class="tint">
 <section class="wrap detail" id="results">
-  <div class="label">02 / Results</div>
+  <div class="label">03 / Results</div>
   <div><h2>Which signal leads?</h2>
     <div class="options" aria-label="Select dataset"><button aria-pressed="true">MIND</button><button aria-pressed="false">BeautyFull</button><button aria-pressed="false">RecIF-Video</button></div>
     <div id="plot" aria-live="polite"></div>
@@ -58,9 +84,9 @@
     <p class="note">On MIND, fused inference takes 5.46 ms per request with history KV caching and CUDA Graphs. <a class="ref" href="MUSERec.pdf#page=11">Latency measurements ↗</a></p>
   </div>
 </section>
-<div class="tint">
+</div>
 <section class="wrap detail" id="citation">
-  <div class="label">03 / Citation</div>
+  <div class="label">04 / Citation</div>
   <div><div class="copyline"><h2>Cite MUSERec</h2><button id="copy" aria-live="polite">Copy BibTeX</button></div>
 <pre id="bib">@techreport{liu2026muserec,
   title = {Beyond Single Identifiers: Learning with Complementary Representations for Generative Recommendation},
@@ -71,7 +97,6 @@
 }</pre>
   </div>
 </section>
-</div>
 </main>
 <footer class="wrap"><strong>MUSERec</strong><a href="#">Back to top ↑</a></footer>
 </body>

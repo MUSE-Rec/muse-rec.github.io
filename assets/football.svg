@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 210">
+<defs>
+<pattern id="seats" width="12" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#fff2cc"/><circle cx="9" cy="10" r="2.5" fill="#ee6a50"/></pattern>
+<pattern id="grid" width="11" height="11" patternUnits="userSpaceOnUse"><path d="M0 11V0H11" fill="none" stroke="#f2f5e7" stroke-width="2"/></pattern>
+<g id="lamp"><path d="M0 20v80" stroke="#1a3447" stroke-width="6"/><path d="M-22 0h44v27h-44z" fill="#173249"/><path d="M-18 6H18M-18 14H18M-18 21H18" stroke="#ffe4a1" stroke-width="5" stroke-dasharray="6 4"/></g>
+</defs>
+<path fill="#bcdedb" d="M0 0h640v210H0z"/>
+<circle cx="496" cy="68" r="57" fill="#ffcb67"/>
+<path fill="#f9f5e6" d="M0 32h110l47 6H0zm394 21h106l-30-6h-63zm126 21h120V63h-48z"/>
+<path fill="#588695" d="M300 98h51V67h29v14h28v-9h17v19h69V69h22V44h25v34h13V56h24v26h62v60H275z"/>
+<use href="#lamp" transform="translate(70 18) rotate(-10)"/><use href="#lamp" transform="translate(582 15) rotate(10)"/>
+<path fill="#152f46" d="M0 65Q291 144 640 79v89H0z"/>
+<path fill="url(#seats)" d="M0 79Q309 154 640 90v62H0z"/>
+<path fill="#14836e" d="M0 122Q335 147 640 126v84H0z"/>
+<path fill="#46a284" d="m0 210 370-77h41l-273 77zm316 0 141-78h22l-61 78zm235 0-31-79h18l102 79z"/>
+<g stroke="#fffbef" fill="none"><path stroke-width="3" d="M0 182 638 137M393 210l-284-80"/><path stroke-width="5" fill="url(#grid)" d="M414 151V89h143v51"/></g>
+<g fill="#fff5d9"><path d="m0 107 145-18L0 98zm0 24 139-21L0 119zM0 167l166-33L0 155z"/></g>
+<ellipse cx="258" cy="190" rx="105" ry="8" fill="#103747" opacity=".62"/>
+<g transform="translate(218 98) rotate(-18)" stroke="#122e44" stroke-width="4" stroke-linejoin="round">
+<circle r="86" fill="#fff8e7"/>
+<path d="m0-30 30 22-11 36h-38l-11-36zM-23-83 0-62l25-20Q0-90-23-83M79-33 60-13l6 28 18 4Q90-8 79-33M71 49 42 49l-12 32q27-11 41-32M-33 80l-9-32h-27q14 23 36 32M-85 12l23 1 9-32-24-19q-12 28-8 50" fill="#122e44"/>
+<path d="M0-30v-32M30-8l30-5M19 28l23 21m-61-21-23 20M-30-8l-23-11M25-82l38 25 16 24M-23-83l-38 23-16 22M84 19 71 49M30 81l-63-1M-69 48-85 12" fill="none"/>
+</g></svg>

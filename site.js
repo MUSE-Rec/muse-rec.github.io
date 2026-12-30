@@ -1,51 +1,4 @@
-// A trefoil drawn as three depth-sorted bundles of fine strands.
-const canvas = document.querySelector('canvas');
-const ctx = canvas.getContext('2d');
 const palette = ['#be1937','#1756ae','#008175'];
-const legend = [...document.querySelectorAll('figcaption button')];
-const segments = [];
-for(let group=0;group<3;group++){
-  for(let j=0;j<31;j++){
-    const v=(j-15)/15;
-    let last;
-    for(let i=0;i<=540;i++){
-      const t=2*Math.PI*i/540;
-      const phase=group*2*Math.PI/3+t*2+v*.78;
-      const radius=235+106*Math.cos(3*t)+70*Math.cos(phase);
-      const a=2*t+.13*Math.sin(phase)+.12;
-      const p=[540+radius*Math.sin(a)*1.21,470+radius*Math.cos(a)*1.09,150*Math.sin(3*t)+72*Math.sin(phase)];
-      if(last) segments.push({a:last,b:p,z:p[2],group,j,i});
-      last=p;
-    }
-  }
-}
-segments.sort((a,b)=>a.z-b.z);
-function draw(active=-1){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  for(const {a,b,z,group,j,i} of segments){
-    const focus=active===-1||active===group;
-    ctx.globalAlpha=focus?.59+z/660:.075;
-    ctx.strokeStyle=palette[group];
-    ctx.lineWidth=j%6===0?2.7:1.3;
-    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
-    if(j%6===0 && (i+j*3)%27===0){
-      ctx.fillStyle=palette[group];
-      ctx.beginPath();ctx.arc(b[0],b[1],3.9,0,2*Math.PI);ctx.fill();
-    }
-  }
-}
-draw();
-let selected=-1;
-legend.forEach((button,i)=>{
-  button.onpointerenter=()=>draw(i);
-  button.onpointerleave=()=>draw(selected);
-  button.onclick=()=>{
-    selected=selected===i?-1:i;
-    legend.forEach((b,j)=>b.setAttribute('aria-pressed',j===selected));
-    draw(selected);
-  };
-});
-
 // Values are rounded to the precision of the report. Gains use unrounded estimates.
 const datasets=[
   {metric:'NDCG@10',labels:['SASRec + Emb.','UID head','SID head','Fixed fusion'],scores:[.0914,.0932,.0868,.1016],
@@ -77,3 +30,59 @@ copy.onclick=async()=>{
   catch{window.getSelection().selectAllChildren(bib);copy.textContent='Select & copy';}
   setTimeout(()=>copy.textContent='Copy BibTeX',2000);
 };
+
+// Target ranks in Figure 1c come from the independent-model motivation study.
+const cases=[
+  ['football','Football','Football article','2nd','5th','1st','Neither model put the article first. Together, they did.'],
+  ['health','Health & lifestyle','Weight loss','16th','9th','7th','The semantic model already found the article in its top ten. The identity score helped move it up two more places.'],
+  ['housing','Housing & finance','Tiny house','12th','17th','10th','Both models missed the article in their top ten. Combining their scores brought it into view.']
+];
+function select(group, update){
+  const controls=[...document.querySelectorAll(group+' button')];
+  controls.forEach((button,i)=>button.onclick=()=>{
+    controls.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+    update(i);
+  });
+}
+select('.switch',i=>{
+  const [scene,before,after,u,s,f,why]=cases[i];
+  document.querySelector('#scene').src='assets/'+scene+'.svg';
+  for(const [id,value] of Object.entries({before,after,why}))document.getElementById(id).textContent=value;
+  document.querySelectorAll('.ranks b').forEach((b,j)=>b.textContent=[u,s,f][j]);
+});
+
+// Simulated scores on a fixed three-product union. Recompute the ranks from the values.
+const products=[
+ ['Cotton pads','Often bought with the cleanser',.95,-5.9,'#2f627f'],
+ ['Gentle face cream','A popular pairing and a close match',.84,-2.2,'#15796f'],
+ ['Rose face mist','Shares the rose theme',.30,-.5,'#b23956']
+];
+const explanation=[
+ 'Cotton pads win on purchase patterns. People who buy this cleanser often buy them too.',
+ 'Rose face mist wins on semantic similarity. Its codes overlap with those of the rose cleanser.',
+ 'Gentle face cream comes second on both lists. Its two strong scores give it the highest average.'
+];
+const normalizers=[2,3].map(k=>{
+  const mean=products.reduce((s,p)=>s+p[k],0)/products.length;
+  const sd=Math.sqrt(products.reduce((s,p)=>s+(p[k]-mean)**2,0)/products.length);
+  return p=>(p[k]-mean)/sd;
+});
+function productIcon(i,color){
+ const d=['<ellipse cx="28" cy="31" rx="19" ry="12"/><ellipse cx="28" cy="26" rx="19" ry="12"/><ellipse cx="28" cy="21" rx="19" ry="12"/>',
+ '<rect x="8" y="20" width="40" height="25" rx="7"/><rect x="7" y="13" width="42" height="9" rx="3"/><path d="M20 32h16M23 36h10"/>',
+ '<rect x="16" y="17" width="24" height="33" rx="5"/><path d="M22 17V8h12v9M28 8V4h13M23 30h10m-10 4h10"/>'][i];
+ return '<svg aria-hidden="true" viewBox="0 0 56 56" fill="#fff" stroke="'+color+'" stroke-width="2">'+d+'</svg>';
+}
+function sortProducts(rule){
+ const ranked=products.map((p,i)=>{
+   const [a,b]=normalizers.map(fn=>fn(p));
+   return {p,i,scores:[a,b,(a+b)/2]};
+ }).sort((a,b)=>b.scores[rule]-a.scores[rule]);
+ const heading=['UID','SID','Fusion'].map((name,k)=>'<span class="'+(k===rule?'active':'')+'">'+name+'</span>').join('');
+ document.querySelector('#products').innerHTML='<div class="product keys"><span>Ranked products</span>'+heading+'</div>'+ranked.map(({p,i,scores},j)=>
+ '<div class="product"><div><b>'+(j+1)+'</b>'+productIcon(i,p[4])+'<span>'+p[0]+'<small>'+p[1]+'</small></span></div>'+
+ scores.map((n,k)=>'<span class="'+(k===rule?'active':'')+'">'+(n>0?'+':'')+n.toFixed(2)+'</span>').join('')+'</div>').join('');
+ document.querySelector('#reason').textContent=explanation[rule];
+}
+select('.rules',sortProducts);
+sortProducts(2);
