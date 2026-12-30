@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MUSERec — Beyond Single Identifiers</title>
+<meta name="description" content="A generative recommender that learns from unique IDs, semantic IDs and content together. Read the paper, compare results and run the code.">
+<link rel="canonical" href="https://muse-rec.github.io/">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<header class="wrap">
+  <div class="partners"><a href="https://www.huawei.com/en/"><img src="assets/huawei.png" alt="Huawei"></a><a href="https://www.polyu.edu.hk/"><img src="assets/polyu.png" alt="The Hong Kong Polytechnic University"></a></div>
+  <nav aria-label="Sections"><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a></nav>
+</header>
+<main>
+<section class="wrap hero" aria-label="Research overview">
+  <div class="intro">
+  <div class="eyebrow">Generative recommendation</div>
+  <h1>MUSE<span>Rec</span></h1>
+  <h2>Beyond Single Identifiers: Learning with Complementary Representations for Generative Recommendation</h2>
+  <div class="authors"><a href="https://openreview.net/profile?id=~Qijiong_Liu1">Qijiong Liu<sup>1</sup></a> <a href="https://openreview.net/profile?id=~Zhongzhou_Liu1">Zhongzhou Liu<sup>2</sup></a> <a href="https://openreview.net/profile?id=~Guoyuan_An1">Guoyuan An<sup>2</sup></a> <a href="https://openreview.net/profile?id=~Peiyan_Zhang3">Peiyan Zhang<sup>2</sup></a> <a href="https://openreview.net/profile?id=~Wei_Guo5">Wei Guo<sup>2</sup></a> <a href="https://openreview.net/profile?id=~Yong_Liu14">Yong Liu<sup>2</sup></a> <a href="https://openreview.net/profile?id=~Xiao-Ming_Wu1">Xiao-Ming Wu<sup>1</sup></a></div>
+  <p class="aff"><span><sup>1</sup>The Hong Kong Polytechnic University</span> <span><sup>2</sup>Huawei</span></p>
+  <div class="actions">
+    <a class="paper" href="MUSERec.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6"/></svg>Read paper</a>
+    <a href="https://github.com/muse-rec/muserec-algorithm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>View code</a>
+  </div>
+  </div>
+  <figure>
+    <canvas width="1080" height="980" aria-label="Three intertwined strands representing unique identity, semantic codes and dense content"></canvas>
+    <figcaption aria-label="Highlight a representation">
+    <button aria-pressed="false">Unique ID</button><button aria-pressed="false">Semantic ID</button><button aria-pressed="false">Content</button>
+    </figcaption>
+  </figure>
+</section>
+<div class="tint">
+<section class="wrap detail" id="method">
+  <div class="label">01 / Method</div>
+  <div><h2>What does each item tell us?</h2>
+    <p class="lead">Two articles about the same match can share a topic but attract different readers. A recurring column can keep its audience even as its subject changes. MUSERec learns from both patterns.</p>
+    <div class="steps">
+      <article><h3>Encode the history</h3><p>Each item contributes a unique ID, a sequence of semantic codes and a dense content vector. A shared Transformer learns how much attention to give each representation.</p></article>
+      <article><h3>Retrieve twice</h3><p>At the same prediction marker, one head scores individual items. The other searches a tree of valid semantic codes. Each can retrieve items the other misses.</p></article>
+      <article><h3>Rank together</h3><p>Both heads score every item in the combined list. Even a weaker head can change the order of a strong shortlist.</p></article>
+    </div>
+    <a class="ref" href="MUSERec.pdf#page=4">Model architecture in Figure 2 ↗</a>
+  </div>
+</section>
+</div>
+<section class="wrap detail" id="results">
+  <div class="label">02 / Results</div>
+  <div><h2>Which signal leads?</h2>
+    <div class="options" aria-label="Select dataset"><button aria-pressed="true">MIND</button><button aria-pressed="false">BeautyFull</button><button aria-pressed="false">RecIF-Video</button></div>
+    <div id="plot" aria-live="polite"></div>
+    <noscript>See <a href="MUSERec.pdf#page=8">the full results in the paper</a>.</noscript>
+    <p class="note">On MIND, fused inference takes 5.46 ms per request with history KV caching and CUDA Graphs. <a class="ref" href="MUSERec.pdf#page=11">Latency measurements ↗</a></p>
+  </div>
+</section>
+<div class="tint">
+<section class="wrap detail" id="citation">
+  <div class="label">03 / Citation</div>
+  <div><div class="copyline"><h2>Cite MUSERec</h2><button id="copy" aria-live="polite">Copy BibTeX</button></div>
+<pre id="bib">@techreport{liu2026muserec,
+  title = {Beyond Single Identifiers: Learning with Complementary Representations for Generative Recommendation},
+  author = {Liu, Qijiong and Liu, Zhongzhou and An, Guoyuan and Zhang, Peiyan and Guo, Wei and Liu, Yong and Wu, Xiao-Ming},
+  institution = {The Hong Kong Polytechnic University and Huawei},
+  year = {2026},
+  url = {https://muse-rec.github.io/}
+}</pre>
+  </div>
+</section>
+</div>
+</main>
+<footer class="wrap"><strong>MUSERec</strong><a href="#">Back to top ↑</a></footer>
+</body>
+</html>
